@@ -260,8 +260,8 @@ with st.sidebar:
     st.markdown("### 💬 MCP Chat Settings")
     st.caption("WhatsApp-Style AI Database Assistant")
 
-    model_options = ["gemini-3.5-flash-lite", "gemini-2.5-pro", "gemini-2.5-flash"]
-    default_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    model_options = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
+    default_model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     if default_model not in model_options:
         model_options.insert(0, default_model)
 
