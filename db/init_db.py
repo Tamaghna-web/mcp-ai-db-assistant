@@ -77,21 +77,11 @@ def init_database(db_path: Path | None = None) -> Path:
                 full_name TEXT NOT NULL,
                 email TEXT NOT NULL UNIQUE,
                 branch TEXT NOT NULL,
-                semester INTEGER NOT NULL,
-                mentor_teacher_id INTEGER,
+                sem_no INTEGER NOT NULL,
+                fees_inr INTEGER NOT NULL,
+                teacher_id INTEGER NOT NULL,
                 city TEXT NOT NULL,
-                FOREIGN KEY (mentor_teacher_id) REFERENCES teachers(teacher_id)
-            )
-        """)
-
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS roll_numbers (
-                roll_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                student_id INTEGER NOT NULL UNIQUE,
-                roll_number TEXT NOT NULL UNIQUE,
-                academic_year TEXT NOT NULL,
-                section TEXT NOT NULL,
-                FOREIGN KEY (student_id) REFERENCES students(student_id)
+                FOREIGN KEY (teacher_id) REFERENCES teachers(teacher_id)
             )
         """)
 
@@ -154,26 +144,14 @@ def init_database(db_path: Path | None = None) -> Path:
         cur.executemany(
             """
             INSERT OR IGNORE INTO students
-            (full_name, email, branch, semester, mentor_teacher_id, city)
-            VALUES (?, ?, ?, ?, ?, ?)
+            (full_name, email, branch, sem_no, fees_inr, teacher_id, city)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             [
-                ("Aarav Chatterjee", "aarav.chatterjee@uem.edu.in", "CSE", 5, 1, "Kolkata"),
-                ("Diya Mukherjee", "diya.mukherjee@uem.edu.in", "CSE", 5, 2, "Howrah"),
-                ("Sourav Banerjee", "sourav.banerjee@uem.edu.in", "AI & DS", 5, 3, "Kolkata"),
-            ],
-        )
-
-        cur.executemany(
-            """
-            INSERT OR IGNORE INTO roll_numbers
-            (student_id, roll_number, academic_year, section)
-            VALUES (?, ?, ?, ?)
-            """,
-            [
-                (1, "CSE-2026-001", "2026-2027", "A"),
-                (2, "CSE-2026-002", "2026-2027", "A"),
-                (3, "AIDS-2026-003", "2026-2027", "B"),
+                ("Aarav Chatterjee", "aarav.chatterjee@uem.edu.in", "CSE", 5, 95000, 1, "Kolkata"),
+                ("Diya Mukherjee", "diya.mukherjee@uem.edu.in", "CSE", 5, 95000, 2, "Howrah"),
+                ("Sourav Banerjee", "sourav.banerjee@uem.edu.in", "AI & DS", 5, 105000, 3, "Kolkata"),
+                ("Riya Sen", "riya.sen@uem.edu.in", "CSE", 3, 90000, 1, "Kolkata"),
             ],
         )
 
