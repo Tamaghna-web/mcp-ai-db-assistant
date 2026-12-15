@@ -54,7 +54,6 @@ st.markdown(
         font-family: 'Inter', sans-serif;
     }
 
-    /* Subtle WhatsApp dark wallpaper pattern + obsidian gradient */
     .stApp {
         background-color: #0b141a;
         background-image:
@@ -65,13 +64,11 @@ st.markdown(
         color: #e9edef;
     }
 
-    /* Sidebar styling */
     section[data-testid="stSidebar"] {
         background: #111b21;
         border-right: 1px solid rgba(134, 150, 160, 0.18);
     }
 
-    /* WhatsApp-style top chat bar */
     .wa-header {
         background: linear-gradient(135deg, #1f2c34 0%, #111b21 100%);
         border: 1px solid rgba(37, 211, 102, 0.28);
@@ -123,7 +120,6 @@ st.markdown(
         border-radius: 999px;
     }
 
-    /* Stat cards */
     .stat-card {
         background: #182229;
         border: 1px solid rgba(134, 150, 160, 0.18);
@@ -145,14 +141,12 @@ st.markdown(
         font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Hide default full-width Streamlit chat box chrome so custom WhatsApp bubbles shine */
     div[data-testid="stChatMessage"] {
         background: transparent !important;
         border: none !important;
         padding: 0.25rem 0 !important;
     }
 
-    /* Right-aligned green WhatsApp user bubble */
     .wa-row-user {
         display: flex;
         justify-content: flex-end;
@@ -170,7 +164,6 @@ st.markdown(
         line-height: 1.45;
     }
 
-    /* Left-aligned dark WhatsApp AI bubble */
     .wa-row-ai {
         display: flex;
         justify-content: flex-start;
@@ -205,7 +198,6 @@ st.markdown(
         margin-left: 3px;
     }
 
-    /* Quick prompt pills */
     div.stButton > button {
         border-radius: 999px;
         border: 1px solid rgba(37, 211, 102, 0.35);
@@ -222,7 +214,6 @@ st.markdown(
         color: #ffffff;
     }
 
-    /* WhatsApp-inspired bottom message input bar */
     div[data-testid="stChatInput"] {
         background: #111b21 !important;
         border-top: 1px solid rgba(134, 150, 160, 0.18);
@@ -246,7 +237,6 @@ st.markdown(
         border-radius: 50% !important;
     }
 
-    /* Tool badges */
     .tool-pill {
         display: inline-block;
         font-family: 'JetBrains Mono', monospace;
@@ -289,7 +279,6 @@ with st.sidebar:
         st.session_state.pending_prompt = None
         st.rerun()
 
-# WhatsApp-Style Top Header
 st.markdown(
     """
     <div class="wa-header">
@@ -306,7 +295,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Live Table Metric Strip
 metric_cols = st.columns(min(max(len(tables), 1), 5))
 for idx, tbl in enumerate(tables[:5]):
     with metric_cols[idx]:
@@ -322,21 +310,30 @@ for idx, tbl in enumerate(tables[:5]):
 
 st.markdown("<div style='height: 0.55rem;'></div>", unsafe_allow_html=True)
 
-# One-click sample query pills
-quick_queries = [
+suggestions = [
     "Show all students with their teacher, sem_no, and fees_inr",
     "Show all employees working in the IT department",
     "Compare department payroll totals in INR",
     "Show products with low stock levels",
 ]
-pill_cols = st.columns(len(quick_queries))
+
 if "pending_prompt" not in st.session_state:
     st.session_state.pending_prompt = None
 
-for idx, q_text in enumerate(quick_queries):
+
+@st.dialog("Suggestion Impressions")
+def open_suggestion_popup(selected_suggestion: str) -> None:
+    st.write(f"**Selected suggestion:** {selected_suggestion}")
+    if st.button("Show all the impressions", key="btn_show_all_impressions", use_container_width=True):
+        st.session_state.pending_prompt = selected_suggestion
+        st.rerun()
+
+
+pill_cols = st.columns(len(suggestions))
+for idx, s_text in enumerate(suggestions):
     with pill_cols[idx]:
-        if st.button(q_text, key=f"pill_{idx}", use_container_width=True):
-            st.session_state.pending_prompt = q_text
+        if st.button(s_text, key=f"sug_{idx}", use_container_width=True):
+            open_suggestion_popup(s_text)
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -393,7 +390,6 @@ def render_ai_bubble(text: str, ts: str) -> None:
     )
 
 
-# Render chat history
 for msg in st.session_state.messages:
     ts = msg.get("time", datetime.now().strftime("%I:%M %p"))
     if msg["role"] == "user":
@@ -410,7 +406,7 @@ for msg in st.session_state.messages:
                 )
                 st.markdown(pills_html, unsafe_allow_html=True)
 
-typed_prompt = st.chat_input("Message MCP AI Database Assistant...")
+typed_prompt = st.chat_input("Write a message. Follow.")
 user_prompt = typed_prompt or st.session_state.pending_prompt
 if st.session_state.pending_prompt:
     st.session_state.pending_prompt = None
