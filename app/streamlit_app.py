@@ -1,3 +1,4 @@
+from datetime import datetime
 import os
 import sqlite3
 import sys
@@ -15,12 +16,12 @@ from db.init_db import get_db_path, init_database
 
 st.set_page_config(
     page_title="MCP AI Database Assistant",
-    page_icon="⚡",
+    page_icon="💬",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# Ensure database and tables (including students & teachers) are ready on startup
+# Ensure database and tables (including students & teachers) exist on startup
 init_database()
 
 
@@ -53,123 +54,206 @@ st.markdown(
         font-family: 'Inter', sans-serif;
     }
 
-    /* Deep obsidian gradient background */
+    /* Subtle WhatsApp dark wallpaper pattern + obsidian gradient */
     .stApp {
-        background: radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.16), transparent 36%),
-                    radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.12), transparent 34%),
-                    linear-gradient(180deg, #090d16 0%, #0d1322 100%);
-        color: #e2e8f0;
+        background-color: #0b141a;
+        background-image:
+            radial-gradient(rgba(37, 211, 102, 0.06) 1px, transparent 1px),
+            radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.12), transparent 38%),
+            linear-gradient(180deg, #0b141a 0%, #0f1b24 100%);
+        background-size: 24px 24px, 100% 100%, 100% 100%;
+        color: #e9edef;
     }
 
-    /* Glass sidebar */
+    /* Sidebar styling */
     section[data-testid="stSidebar"] {
-        background: rgba(13, 19, 34, 0.85);
-        backdrop-filter: blur(14px);
-        border-right: 1px solid rgba(148, 163, 184, 0.14);
+        background: #111b21;
+        border-right: 1px solid rgba(134, 150, 160, 0.18);
     }
 
-    /* Hero header card */
-    .hero-banner {
-        background: linear-gradient(135deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
-        border: 1px solid rgba(129, 140, 248, 0.28);
-        border-radius: 18px;
-        padding: 1.4rem 1.75rem;
-        margin-bottom: 1.1rem;
-        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
-        backdrop-filter: blur(12px);
+    /* WhatsApp-style top chat bar */
+    .wa-header {
+        background: linear-gradient(135deg, #1f2c34 0%, #111b21 100%);
+        border: 1px solid rgba(37, 211, 102, 0.28);
+        border-radius: 16px;
+        padding: 1rem 1.35rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
-    .hero-badge {
-        display: inline-block;
+    .wa-header-left {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+    }
+    .wa-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        color: #0b141a;
+        font-weight: 800;
+        box-shadow: 0 0 16px rgba(37, 211, 102, 0.35);
+    }
+    .wa-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #e9edef;
+        margin: 0;
+    }
+    .wa-status {
+        font-size: 0.8rem;
+        color: #25d366;
+        margin: 0.1rem 0 0 0;
+        font-weight: 500;
+    }
+    .wa-badge {
         font-size: 0.74rem;
         font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: #34d399;
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(52, 211, 153, 0.35);
-        padding: 0.22rem 0.65rem;
+        color: #25d366;
+        background: rgba(37, 211, 102, 0.12);
+        border: 1px solid rgba(37, 211, 102, 0.32);
+        padding: 0.25rem 0.7rem;
         border-radius: 999px;
-        margin-bottom: 0.55rem;
-    }
-    .hero-title {
-        font-size: 1.95rem;
-        font-weight: 800;
-        margin: 0;
-        background: linear-gradient(90deg, #f8fafc 0%, #a5b4fc 55%, #34d399 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        letter-spacing: -0.02em;
-    }
-    .hero-sub {
-        color: #94a3b8;
-        font-size: 0.93rem;
-        margin-top: 0.35rem;
-        margin-bottom: 0;
     }
 
     /* Stat cards */
     .stat-card {
-        background: rgba(30, 41, 59, 0.52);
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        border-radius: 14px;
-        padding: 0.85rem 1rem;
-        backdrop-filter: blur(10px);
-        transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .stat-card:hover {
-        transform: translateY(-2px);
-        border-color: rgba(129, 140, 248, 0.45);
+        background: #182229;
+        border: 1px solid rgba(134, 150, 160, 0.18);
+        border-radius: 12px;
+        padding: 0.75rem 0.95rem;
     }
     .stat-label {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        color: #94a3b8;
+        color: #8696a0;
         font-weight: 600;
     }
     .stat-value {
-        font-size: 1.35rem;
+        font-size: 1.2rem;
         font-weight: 700;
-        color: #f8fafc;
-        margin-top: 0.15rem;
+        color: #25d366;
+        margin-top: 0.1rem;
         font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Chat messages */
+    /* Hide default full-width Streamlit chat box chrome so custom WhatsApp bubbles shine */
     div[data-testid="stChatMessage"] {
-        background: rgba(30, 41, 59, 0.48);
-        border: 1px solid rgba(148, 163, 184, 0.14);
-        border-radius: 16px;
-        padding: 0.9rem 1.1rem;
-        margin-bottom: 0.75rem;
-        backdrop-filter: blur(8px);
+        background: transparent !important;
+        border: none !important;
+        padding: 0.25rem 0 !important;
+    }
+
+    /* Right-aligned green WhatsApp user bubble */
+    .wa-row-user {
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+    }
+    .wa-bubble-user {
+        background: #005c4b;
+        color: #e9edef;
+        padding: 0.7rem 0.95rem 0.45rem 0.95rem;
+        border-radius: 16px 4px 16px 16px;
+        max-width: 76%;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+        border: 1px solid rgba(37, 211, 102, 0.22);
+        font-size: 0.95rem;
+        line-height: 1.45;
+    }
+
+    /* Left-aligned dark WhatsApp AI bubble */
+    .wa-row-ai {
+        display: flex;
+        justify-content: flex-start;
+        width: 100%;
+    }
+    .wa-bubble-ai {
+        background: #202c33;
+        color: #e9edef;
+        padding: 0.75rem 1rem 0.5rem 1rem;
+        border-radius: 4px 16px 16px 16px;
+        max-width: 88%;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+        border: 1px solid rgba(134, 150, 160, 0.18);
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+    .wa-sender {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #25d366;
+        margin-bottom: 0.25rem;
+    }
+    .wa-meta {
+        text-align: right;
+        font-size: 0.68rem;
+        color: #8696a0;
+        margin-top: 0.25rem;
+    }
+    .wa-ticks {
+        color: #53bdeb;
+        font-weight: 700;
+        margin-left: 3px;
     }
 
     /* Quick prompt pills */
     div.stButton > button {
         border-radius: 999px;
-        border: 1px solid rgba(129, 140, 248, 0.32);
-        background: rgba(30, 41, 59, 0.68);
-        color: #e2e8f0;
-        font-size: 0.82rem;
+        border: 1px solid rgba(37, 211, 102, 0.35);
+        background: #182229;
+        color: #e9edef;
+        font-size: 0.8rem;
         font-weight: 500;
-        padding: 0.42rem 0.9rem;
-        transition: all 0.18s ease;
+        padding: 0.4rem 0.85rem;
+        transition: all 0.15s ease;
     }
     div.stButton > button:hover {
-        border-color: #818cf8;
-        background: rgba(99, 102, 241, 0.22);
+        border-color: #25d366;
+        background: rgba(37, 211, 102, 0.16);
         color: #ffffff;
     }
 
-    /* Tool tag badges */
+    /* WhatsApp-inspired bottom message input bar */
+    div[data-testid="stChatInput"] {
+        background: #111b21 !important;
+        border-top: 1px solid rgba(134, 150, 160, 0.18);
+        padding-top: 0.55rem;
+        padding-bottom: 0.65rem;
+    }
+    div[data-testid="stChatInput"] > div {
+        background: #2a3942 !important;
+        border: 1px solid rgba(37, 211, 102, 0.35) !important;
+        border-radius: 999px !important;
+        padding: 0.2rem 0.55rem !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+    }
+    div[data-testid="stChatInput"] textarea {
+        color: #e9edef !important;
+        font-size: 0.95rem !important;
+    }
+    div[data-testid="stChatInput"] button {
+        background: #25d366 !important;
+        color: #0b141a !important;
+        border-radius: 50% !important;
+    }
+
+    /* Tool badges */
     .tool-pill {
         display: inline-block;
         font-family: 'JetBrains Mono', monospace;
         font-size: 0.72rem;
-        color: #a5b4fc;
-        background: rgba(99, 102, 241, 0.14);
-        border: 1px solid rgba(129, 140, 248, 0.3);
+        color: #25d366;
+        background: rgba(37, 211, 102, 0.12);
+        border: 1px solid rgba(37, 211, 102, 0.3);
         border-radius: 6px;
         padding: 0.15rem 0.5rem;
         margin-right: 0.35rem;
@@ -183,8 +267,8 @@ st.markdown(
 tables, table_counts = get_db_overview()
 
 with st.sidebar:
-    st.markdown("### ⚡ MCP DB Control Panel")
-    st.caption("Read-only SQLite + Gemini MCP Engine")
+    st.markdown("### 💬 MCP Chat Settings")
+    st.caption("WhatsApp-Style AI Database Assistant")
 
     model_options = ["gemini-3.5-flash-lite", "gemini-2.5-pro", "gemini-2.5-flash"]
     default_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
@@ -195,7 +279,7 @@ with st.sidebar:
     chart_type = st.selectbox("Result Chart Type", ["Auto", "Bar", "Line", "Area", "None"], index=0)
 
     st.markdown("---")
-    st.markdown("**Connected Tables**")
+    st.markdown("**Database Tables**")
     for tbl in tables:
         st.markdown(f"- `{tbl}` · **{table_counts.get(tbl, 0)}** rows")
 
@@ -205,19 +289,24 @@ with st.sidebar:
         st.session_state.pending_prompt = None
         st.rerun()
 
-# Hero Banner
+# WhatsApp-Style Top Header
 st.markdown(
     """
-    <div class="hero-banner">
-        <div class="hero-badge">● Live MCP Read-Only Connection · INR (₹)</div>
-        <h1 class="hero-title">MCP-Based AI Database Assistant</h1>
-        <p class="hero-sub">Ask natural-language questions across employees, students, teachers, inventory, and sales with live SQLite tool execution.</p>
+    <div class="wa-header">
+        <div class="wa-header-left">
+            <div class="wa-avatar">AI</div>
+            <div>
+                <p class="wa-title">MCP Database AI Assistant</p>
+                <p class="wa-status">● online · read-only SQLite MCP tools ready</p>
+            </div>
+        </div>
+        <div class="wa-badge">INR (₹) · Live SQL</div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# Top Live Metric Strip
+# Live Table Metric Strip
 metric_cols = st.columns(min(max(len(tables), 1), 5))
 for idx, tbl in enumerate(tables[:5]):
     with metric_cols[idx]:
@@ -231,7 +320,7 @@ for idx, tbl in enumerate(tables[:5]):
             unsafe_allow_html=True,
         )
 
-st.markdown("<div style='height: 0.65rem;'></div>", unsafe_allow_html=True)
+st.markdown("<div style='height: 0.55rem;'></div>", unsafe_allow_html=True)
 
 # One-click sample query pills
 quick_queries = [
@@ -275,40 +364,79 @@ def render_records_and_chart(records: list[dict], selected_chart: str) -> None:
         st.area_chart(chart_df, use_container_width=True)
 
 
-# Render existing chat history
-for msg in st.session_state.messages:
-    avatar = "🧑" if msg["role"] == "user" else "🤖"
-    with st.chat_message(msg["role"], avatar=avatar):
-        st.markdown(msg["content"])
-        if msg.get("records"):
-            render_records_and_chart(msg["records"], chart_type)
-        if msg.get("tools_used"):
-            pills_html = "".join(f'<span class="tool-pill">⚙ {t}</span>' for t in dict.fromkeys(msg["tools_used"]))
-            st.markdown(pills_html, unsafe_allow_html=True)
+def render_user_bubble(text: str, ts: str) -> None:
+    st.markdown(
+        f"""
+        <div class="wa-row-user">
+            <div class="wa-bubble-user">
+                {text}
+                <div class="wa-meta">{ts} <span class="wa-ticks">✓✓</span></div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-typed_prompt = st.chat_input("Ask anything about employees, students, teachers, inventory, or sales...")
+
+def render_ai_bubble(text: str, ts: str) -> None:
+    st.markdown(
+        f"""
+        <div class="wa-row-ai">
+            <div class="wa-bubble-ai">
+                <div class="wa-sender">MCP AI Assistant</div>
+                {text}
+                <div class="wa-meta">{ts}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+# Render chat history
+for msg in st.session_state.messages:
+    ts = msg.get("time", datetime.now().strftime("%I:%M %p"))
+    if msg["role"] == "user":
+        with st.chat_message("user", avatar="🧑"):
+            render_user_bubble(msg["content"], ts)
+    else:
+        with st.chat_message("assistant", avatar="🤖"):
+            render_ai_bubble(msg["content"], ts)
+            if msg.get("records"):
+                render_records_and_chart(msg["records"], chart_type)
+            if msg.get("tools_used"):
+                pills_html = "".join(
+                    f'<span class="tool-pill">⚙ {t}</span>' for t in dict.fromkeys(msg["tools_used"])
+                )
+                st.markdown(pills_html, unsafe_allow_html=True)
+
+typed_prompt = st.chat_input("Message MCP AI Database Assistant...")
 user_prompt = typed_prompt or st.session_state.pending_prompt
 if st.session_state.pending_prompt:
     st.session_state.pending_prompt = None
 
 if user_prompt:
-    st.session_state.messages.append({"role": "user", "content": user_prompt})
+    now_str = datetime.now().strftime("%I:%M %p")
+    st.session_state.messages.append({"role": "user", "content": user_prompt, "time": now_str})
     with st.chat_message("user", avatar="🧑"):
-        st.markdown(user_prompt)
+        render_user_bubble(user_prompt, now_str)
 
     with st.chat_message("assistant", avatar="🤖"):
-        with st.spinner("Querying SQLite via MCP tools..."):
+        with st.spinner("Typing..."):
             result = ask_database_assistant(
                 user_question=user_prompt,
                 chat_history=st.session_state.messages[:-1],
                 model_name=selected_model,
             )
 
+        reply_time = datetime.now().strftime("%I:%M %p")
         if result.error:
             st.error(result.error)
-            st.session_state.messages.append({"role": "assistant", "content": f"⚠️ {result.error}"})
+            st.session_state.messages.append(
+                {"role": "assistant", "content": f"⚠️ {result.error}", "time": reply_time}
+            )
         else:
-            st.markdown(result.explanation)
+            render_ai_bubble(result.explanation, reply_time)
             if result.records:
                 render_records_and_chart(result.records, chart_type)
             if result.tools_used:
@@ -322,5 +450,6 @@ if user_prompt:
                     "content": result.explanation,
                     "records": result.records,
                     "tools_used": result.tools_used,
+                    "time": reply_time,
                 }
             )
