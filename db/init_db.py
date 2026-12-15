@@ -61,71 +61,37 @@ def init_database(db_path: Path | None = None) -> Path:
         """)
 
         cur.execute("""
-            CREATE TABLE IF NOT EXISTS departments (
-                dept_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                dept_name TEXT NOT NULL UNIQUE,
-                location TEXT NOT NULL,
-                monthly_budget_inr INTEGER NOT NULL
+            CREATE TABLE IF NOT EXISTS teachers (
+                teacher_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                full_name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                subject TEXT NOT NULL,
+                department TEXT NOT NULL,
+                city TEXT NOT NULL
             )
         """)
 
         cur.execute("""
-            CREATE TABLE IF NOT EXISTS projects (
-                project_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                project_name TEXT NOT NULL UNIQUE,
-                lead_emp_id INTEGER NOT NULL,
-                budget_inr INTEGER NOT NULL,
-                status TEXT NOT NULL,
-                start_date TEXT NOT NULL,
-                FOREIGN KEY (lead_emp_id) REFERENCES employees(emp_id)
-            )
-        """)
-
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS suppliers (
-                supplier_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                supplier_name TEXT NOT NULL UNIQUE,
+            CREATE TABLE IF NOT EXISTS students (
+                student_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                full_name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                branch TEXT NOT NULL,
+                semester INTEGER NOT NULL,
+                mentor_teacher_id INTEGER,
                 city TEXT NOT NULL,
-                contact_email TEXT NOT NULL UNIQUE,
-                rating REAL NOT NULL
+                FOREIGN KEY (mentor_teacher_id) REFERENCES teachers(teacher_id)
             )
         """)
 
         cur.execute("""
-            CREATE TABLE IF NOT EXISTS purchase_orders (
-                po_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                product_id INTEGER NOT NULL,
-                supplier_id INTEGER NOT NULL,
-                order_qty INTEGER NOT NULL,
-                total_cost_inr INTEGER NOT NULL,
-                order_date TEXT NOT NULL,
-                status TEXT NOT NULL,
-                FOREIGN KEY (product_id) REFERENCES products(product_id),
-                FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id)
-            )
-        """)
-
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS attendance_logs (
-                log_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                emp_id INTEGER NOT NULL,
-                log_date TEXT NOT NULL,
-                work_mode TEXT NOT NULL,
-                hours_worked REAL NOT NULL,
-                UNIQUE (emp_id, log_date),
-                FOREIGN KEY (emp_id) REFERENCES employees(emp_id)
-            )
-        """)
-
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS training_courses (
-                course_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                course_title TEXT NOT NULL UNIQUE,
-                emp_id INTEGER NOT NULL,
-                provider TEXT NOT NULL,
-                cost_inr INTEGER NOT NULL,
-                completion_status TEXT NOT NULL,
-                FOREIGN KEY (emp_id) REFERENCES employees(emp_id)
+            CREATE TABLE IF NOT EXISTS roll_numbers (
+                roll_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_id INTEGER NOT NULL UNIQUE,
+                roll_number TEXT NOT NULL UNIQUE,
+                academic_year TEXT NOT NULL,
+                section TEXT NOT NULL,
+                FOREIGN KEY (student_id) REFERENCES students(student_id)
             )
         """)
 
@@ -141,9 +107,6 @@ def init_database(db_path: Path | None = None) -> Path:
                 ("Meera Nair", "meera.nair@company.in", "IT", "Data Platform Engineer", 128000, "2022-09-05", "Bengaluru"),
                 ("Siddharth Verma", "siddharth.verma@company.in", "Sales", "Enterprise Account Lead", 105000, "2021-11-15", "Delhi NCR"),
                 ("Priya Chatterjee", "priya.chatterjee@company.in", "Sales", "Regional Sales Manager", 120000, "2022-02-01", "Kolkata"),
-                ("Karthik Iyer", "karthik.iyer@company.in", "Inventory", "Supply Chain Analyst", 88000, "2023-06-12", "Chennai"),
-                ("Neha Deshmukh", "neha.deshmukh@company.in", "HR", "People Operations Partner", 92000, "2023-03-27", "Mumbai"),
-                ("Arjun Malhotra", "arjun.malhotra@company.in", "Finance", "Financial Controller", 135000, "2021-07-08", "Gurugram"),
             ],
         )
 
@@ -158,8 +121,6 @@ def init_database(db_path: Path | None = None) -> Path:
                 ("SKU-MON-02", "UltraSharp 27 Monitor", "Electronics", 24500, 9, 12),
                 ("SKU-KEY-03", "Mechanical KeyBoard TKL", "Accessories", 5400, 65, 20),
                 ("SKU-DOC-04", "USB-C Thunderbolt Dock", "Accessories", 11200, 7, 10),
-                ("SKU-CHR-05", "Ergonomic Mesh Chair", "Office Furniture", 16500, 18, 8),
-                ("SKU-DSK-06", "Sit-Stand Dual Desk", "Office Furniture", 29000, 4, 6),
             ],
         )
 
@@ -174,94 +135,45 @@ def init_database(db_path: Path | None = None) -> Path:
                 (2, 5, 2, 49000, "2026-10-12", "East"),
                 (3, 4, 10, 54000, "2026-10-18", "North"),
                 (4, 5, 5, 56000, "2026-11-02", "East"),
-                (1, 5, 4, 272000, "2026-11-14", "East"),
-                (5, 4, 2, 33000, "2026-11-21", "North"),
-                (2, 4, 4, 98000, "2026-12-03", "North"),
-                (6, 5, 2, 58000, "2026-12-09", "East"),
             ],
         )
 
         cur.executemany(
             """
-            INSERT OR IGNORE INTO departments
-            (dept_name, location, monthly_budget_inr)
-            VALUES (?, ?, ?)
-            """,
-            [
-                ("IT", "Kolkata", 550000),
-                ("Sales", "Delhi NCR", 400000),
-                ("Inventory", "Chennai", 250000),
-                ("HR", "Mumbai", 180000),
-                ("Finance", "Gurugram", 220000),
-            ],
-        )
-
-        cur.executemany(
-            """
-            INSERT OR IGNORE INTO projects
-            (project_name, lead_emp_id, budget_inr, status, start_date)
+            INSERT OR IGNORE INTO teachers
+            (full_name, email, subject, department, city)
             VALUES (?, ?, ?, ?, ?)
             """,
             [
-                ("Cloud Migration", 1, 850000, "Active", "2026-08-01"),
-                ("Data Lakehouse", 3, 620000, "Active", "2026-09-15"),
-                ("Enterprise CRM Rollout", 4, 480000, "Completed", "2026-06-10"),
-                ("Warehouse Automation", 6, 730000, "On Hold", "2026-10-05"),
+                ("Prof. Subhashis Roy", "subhashis.roy@uem.edu.in", "Database Management Systems", "CSE", "Kolkata"),
+                ("Prof. Debashis Das", "debashis.das@uem.edu.in", "Operating Systems", "CSE", "Kolkata"),
+                ("Prof. Anindita Sen", "anindita.sen@uem.edu.in", "Machine Learning", "AI & DS", "Kolkata"),
             ],
         )
 
         cur.executemany(
             """
-            INSERT OR IGNORE INTO suppliers
-            (supplier_name, city, contact_email, rating)
-            VALUES (?, ?, ?, ?)
-            """,
-            [
-                ("Apex Tech Distributors", "Bengaluru", "orders@apextech.in", 4.7),
-                ("Bharat Office Systems", "Mumbai", "sales@bharatoffice.in", 4.5),
-                ("Eastern Peripherals Co.", "Kolkata", "supply@easternperipherals.in", 4.3),
-            ],
-        )
-
-        cur.executemany(
-            """
-            INSERT OR IGNORE INTO purchase_orders
-            (product_id, supplier_id, order_qty, total_cost_inr, order_date, status)
+            INSERT OR IGNORE INTO students
+            (full_name, email, branch, semester, mentor_teacher_id, city)
             VALUES (?, ?, ?, ?, ?, ?)
             """,
             [
-                (2, 1, 15, 367500, "2026-12-05", "Pending"),
-                (4, 3, 20, 224000, "2026-12-08", "Approved"),
-                (6, 2, 10, 290000, "2026-12-10", "Pending"),
+                ("Aarav Chatterjee", "aarav.chatterjee@uem.edu.in", "CSE", 5, 1, "Kolkata"),
+                ("Diya Mukherjee", "diya.mukherjee@uem.edu.in", "CSE", 5, 2, "Howrah"),
+                ("Sourav Banerjee", "sourav.banerjee@uem.edu.in", "AI & DS", 5, 3, "Kolkata"),
             ],
         )
 
         cur.executemany(
             """
-            INSERT OR IGNORE INTO attendance_logs
-            (emp_id, log_date, work_mode, hours_worked)
+            INSERT OR IGNORE INTO roll_numbers
+            (student_id, roll_number, academic_year, section)
             VALUES (?, ?, ?, ?)
             """,
             [
-                (1, "2026-12-14", "Remote", 8.0),
-                (2, "2026-12-14", "Office", 8.5),
-                (3, "2026-12-14", "Remote", 7.5),
-                (4, "2026-12-14", "Office", 9.0),
-                (5, "2026-12-14", "Leave", 0.0),
-                (6, "2026-12-14", "Office", 8.0),
-            ],
-        )
-
-        cur.executemany(
-            """
-            INSERT OR IGNORE INTO training_courses
-            (course_title, emp_id, provider, cost_inr, completion_status)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            [
-                ("Kubernetes Security Fundamentals", 1, "Cloud Academy", 24000, "Completed"),
-                ("Applied Machine Learning Systems", 3, "Coursera", 18500, "In Progress"),
-                ("B2B Consultative Selling", 4, "Sales Guild", 15000, "Completed"),
+                (1, "CSE-2026-001", "2026-2027", "A"),
+                (2, "CSE-2026-002", "2026-2027", "A"),
+                (3, "AIDS-2026-003", "2026-2027", "B"),
             ],
         )
 
