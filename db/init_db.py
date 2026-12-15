@@ -152,6 +152,7 @@ def init_database(db_path: Path | None = None) -> Path:
                 ("Diya Mukherjee", "diya.mukherjee@uem.edu.in", "CSE", 5, 95000, 2, "Howrah"),
                 ("Sourav Banerjee", "sourav.banerjee@uem.edu.in", "AI & DS", 5, 105000, 3, "Kolkata"),
                 ("Riya Sen", "riya.sen@uem.edu.in", "CSE", 3, 90000, 1, "Kolkata"),
+                ("Aniket Ghosh", "aniket.ghosh@uem.edu.in", "CSE", 5, 95000, 2, "Durgapur"),
             ],
         )
 
