@@ -302,21 +302,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-metric_cols = st.columns(min(max(len(tables), 1), 5))
-for idx, tbl in enumerate(tables[:5]):
-    with metric_cols[idx]:
-        st.markdown(
-            f"""
-            <div class="grad-card">
-                <div class="grad-card-label">{tbl.replace("_", " ")}</div>
-                <div class="grad-card-val">{table_counts.get(tbl, 0)} <span class="grad-card-unit">rows</span></div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
-
 suggestions = [
     "Show all students with their teacher, sem_no, and fees_inr",
     "Show all employees working in the IT department",
