@@ -68,6 +68,21 @@ st.markdown(
         border-right: 1px solid rgba(148, 163, 184, 0.14);
     }
 
+    .top-greeting {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        margin-bottom: 0.65rem;
+        padding: 0.45rem 0.2rem;
+        letter-spacing: -0.01em;
+    }
+    .top-greeting span {
+        background: linear-gradient(90deg, #38bdf8 0%, #c084fc 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 700;
+    }
+
     /* Top card with subtle diagonal sheen */
     .grad-header {
         background: linear-gradient(135deg, rgba(30, 41, 78, 0.82) 0%, rgba(17, 22, 42, 0.92) 65%, rgba(45, 27, 78, 0.65) 100%);
