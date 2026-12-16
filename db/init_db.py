@@ -138,6 +138,7 @@ def init_database(db_path: Path | None = None) -> Path:
                 ("Prof. Subhashis Roy", "subhashis.roy@uem.edu.in", "Database Management Systems", "CSE", "Kolkata"),
                 ("Prof. Debashis Das", "debashis.das@uem.edu.in", "Operating Systems", "CSE", "Kolkata"),
                 ("Prof. Anindita Sen", "anindita.sen@uem.edu.in", "Machine Learning", "AI & DS", "Kolkata"),
+                ("Prof. Kaushik Mukherjee", "kaushik.mukherjee@uem.edu.in", "Computer Networks", "CSE", "Kolkata"),
             ],
         )
 
@@ -152,7 +153,8 @@ def init_database(db_path: Path | None = None) -> Path:
                 ("Diya Mukherjee", "diya.mukherjee@uem.edu.in", "CSE", 5, 95000, 2, "Howrah"),
                 ("Sourav Banerjee", "sourav.banerjee@uem.edu.in", "AI & DS", 5, 105000, 3, "Kolkata"),
                 ("Riya Sen", "riya.sen@uem.edu.in", "CSE", 3, 90000, 1, "Kolkata"),
-                ("Aniket Ghosh", "aniket.ghosh@uem.edu.in", "CSE", 5, 95000, 2, "Durgapur"),
+                ("Aniket Ghosh", "aniket.ghosh@uem.edu.in", "CSE", 5, 95000, 4, "Durgapur"),
+                ("Sneha Roy", "sneha.roy@uem.edu.in", "AI & DS", 3, 100000, 3, "Siliguri"),
             ],
         )
 
