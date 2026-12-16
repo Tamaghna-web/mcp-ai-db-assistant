@@ -406,10 +406,10 @@ def render_ai_bubble(text: str, ts: str) -> None:
 for msg in st.session_state.messages:
     ts = msg.get("time", datetime.now().strftime("%I:%M %p"))
     if msg["role"] == "user":
-        with st.chat_message("user", avatar="👤"):
+        with st.chat_message("user", avatar="🧑"):
             render_user_bubble(msg["content"], ts)
     else:
-        with st.chat_message("assistant", avatar="◈"):
+        with st.chat_message("assistant", avatar="🤖"):
             render_ai_bubble(msg["content"], ts)
             if msg.get("records"):
                 render_records_and_chart(msg["records"], chart_type)
@@ -427,10 +427,10 @@ if st.session_state.pending_prompt:
 if user_prompt:
     now_str = datetime.now().strftime("%I:%M %p")
     st.session_state.messages.append({"role": "user", "content": user_prompt, "time": now_str})
-    with st.chat_message("user", avatar="👤"):
+    with st.chat_message("user", avatar="🧑"):
         render_user_bubble(user_prompt, now_str)
 
-    with st.chat_message("assistant", avatar="◈"):
+    with st.chat_message("assistant", avatar="🤖"):
         with st.spinner("Running query..."):
             result = ask_database_assistant(
                 user_question=user_prompt,
